@@ -1,0 +1,16 @@
+addons/tool/build/output.txt
+addons/tool/plugin.cfg
+art/source.psd
+assets/My File (1).png
+assets/ünïcode.png
+buildings/house.tscn
+docs/notes.md
+export_presets.cfg
+game.ipa
+game.xcarchive/Info.plist
+icon.svg
+icon.svg.import
+ios/plugins/MyPlugin/MyPlugin.gdip
+project.godot
+scenes/main.tscn
+scripts/player.gd
