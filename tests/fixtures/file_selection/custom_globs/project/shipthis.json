@@ -1,0 +1,20 @@
+{
+  "globs": {
+    "base": {
+      "include": [
+        "**/*"
+      ],
+      "exclude": [
+        ".godot/**",
+        "shipthis.json",
+        "docs/**",
+        "*.psd"
+      ]
+    },
+    "ios": {
+      "exclude": [
+        "android/**"
+      ]
+    }
+  }
+}

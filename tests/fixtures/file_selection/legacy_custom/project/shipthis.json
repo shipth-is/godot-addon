@@ -1,0 +1,11 @@
+{
+  "shippedFilesGlobs": [
+    "**/*"
+  ],
+  "ignoredFilesGlobs": [
+    ".godot/**",
+    "shipthis.json",
+    "docs/**",
+    "*.psd"
+  ]
+}

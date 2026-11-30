@@ -1,0 +1,17 @@
+addons/tool/build/output.txt
+addons/tool/plugin.cfg
+android/build/build.gradle
+android/build/src/com/godot/game/GodotApp.java
+android/plugins/MyPlugin.gdap
+art/source.psd
+assets/My File (1).png
+assets/ünïcode.png
+buildings/house.tscn
+docs/notes.md
+export_presets.cfg
+game.xcarchive/Info.plist
+icon.svg
+icon.svg.import
+project.godot
+scenes/main.tscn
+scripts/player.gd
