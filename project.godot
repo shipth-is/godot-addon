@@ -14,7 +14,6 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="ShipThis addon tests"
 config/features=PackedStringArray("4.7")
 
 [editor_plugins]

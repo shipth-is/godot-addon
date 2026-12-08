@@ -1,10 +1,11 @@
+class_name ShipThisGlob
 extends RefCounted
 
 
-static func get_files_to_ship() -> Array:
-	var files:= []
+static func get_files_to_ship(path: String) -> PackedStringArray:
+	var files:= PackedStringArray()
 
-	var dir = DirAccess.open('res://')
+	var dir = DirAccess.open(path)
 	if !dir: return []
 
 	dir.list_dir_begin()
