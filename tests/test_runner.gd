@@ -16,10 +16,8 @@ func _initialize() -> void:
 			printerr('Error on <%s>: no tests detected, maybe parsing error?' % file)
 			_passing = false
 
-		_cursor = [file]
-
-		for method_info in method_list:
-			_cursor.push_back(method_info.name)
+		for method_info in script.get_script_method_list():
+			_cursor = [file, method_info.name]
 			script.call(method_info.name, self)
 
 	self.quit(0 if _passing else 1)
