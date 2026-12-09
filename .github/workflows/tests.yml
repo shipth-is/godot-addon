@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Godot ${{ matrix.godot-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        godot-version: ['4.4', '4.5', '4.6', '4.7']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up gdvm
+        uses: adalinesimonian/setup-gdvm@v1
+
+      - name: Install Godot ${{ matrix.godot-version }}
+        run: gdvm install "${{ matrix.godot-version }}"
+
+      - name: Generate Godot class cache
+        run: gdvm run --force "${{ matrix.godot-version }}" -- --headless --path . --import
+
+      - name: Run tests
+        run: sh tests/run.sh "${{ matrix.godot-version }}"
