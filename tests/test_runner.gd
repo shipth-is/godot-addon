@@ -1,3 +1,4 @@
+class_name TestRunnerContext
 extends SceneTree
 
 var _results: Dictionary = {}
@@ -10,15 +11,19 @@ func _initialize() -> void:
 
 	for file: String in tests:
 		var script = load(file) as Script
-		var method_list = script.get_script_method_list()
+		var methods := PackedStringArray()
+		for method_info in script.get_script_method_list():
+			var name: String = method_info.name
+			if not name.begins_with('_'):
+				methods.append(name)
 
-		if method_list.size() <= 0:
+		if methods.is_empty():
 			printerr('Error on <%s>: no tests detected, maybe parsing error?' % file)
 			_passing = false
 
-		for method_info in script.get_script_method_list():
-			_cursor = [file, method_info.name]
-			script.call(method_info.name, self)
+		for method: String in methods:
+			_cursor = [file, method]
+			script.call(method, self)
 
 	self.quit(0 if _passing else 1)
 
@@ -42,8 +47,28 @@ func _find_tests(root_path: String) -> PackedStringArray:
 	return test_files
 
 
+func get_fixture_path(name: String) -> String:
+	return './tests/fixtures'.path_join(name)
+
+
 func get_fixture_project(name: String) -> String:
-	return './tests/fixtures'.path_join(name).path_join('project')
+	return get_fixture_path(name).path_join('project')
+
+
+## Loads a text file as one entry per non-empty line.
+func load_file_lines(path: String) -> PackedStringArray:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		_passing = false
+		printerr('Missing expected file: ', path)
+		return PackedStringArray()
+
+	var lines := PackedStringArray()
+	for line in file.get_as_text().split('\n'):
+		line = line.trim_suffix('\r')
+		if not line.is_empty():
+			lines.append(line)
+	return lines
 
 
 func expect(actual, expected) -> void:
