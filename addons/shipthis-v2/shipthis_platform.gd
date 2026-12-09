@@ -26,7 +26,7 @@ func _get_os_name() -> String:
 func _get_logo() -> Texture2D:
 	if _logo == null:
 		var size := floori(32 * EditorInterface.get_editor_scale())
-		var image := (load("res://addons/shipthis_mock/logo.png") as Texture2D).get_image()
+		var image := (load("res://addons/shipthis-v2/logo.png") as Texture2D).get_image()
 		image.resize(size, size, Image.INTERPOLATE_LANCZOS)
 		_logo = ImageTexture.create_from_image(image)
 	return _logo
@@ -99,7 +99,7 @@ func _export_project(preset: EditorExportPreset, _debug: bool, path: String, _fl
 	match mode:
 		Mode.BACKGROUND:
 			plugin.start_job(target, path, seconds)
-			add_message(EXPORT_MESSAGE_INFO, "ShipThis", "Build started in the cloud. Follow it in the ShipThis panel. The file will be saved to " + path)
+			add_message(EXPORT_MESSAGE_INFO, "ShipThis", "Build started in the cloud. Follow it in the export dialog. The file will be saved to " + path)
 			return OK
 		Mode.AWAIT:
 			var job: Node = plugin.start_job(target, path, seconds)

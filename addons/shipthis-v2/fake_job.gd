@@ -6,6 +6,7 @@ extends Node
 signal progressed(stage: String, percent: float)
 signal logged(line: String)
 signal finished(ok: bool, path: String)
+signal cancelled
 
 const PARTS := 8
 const BUILD_LINES := [
@@ -28,6 +29,7 @@ var _elapsed := 0.0
 var _upload_seconds := 0.0
 var _parts_done := 0
 var _lines_done := 0
+var _cancelled := false
 
 
 func _ready() -> void:
@@ -35,7 +37,17 @@ func _ready() -> void:
 	logged.emit("%s: zipping project" % target)
 
 
+func cancel() -> void:
+	_cancelled = true
+
+
 func _process(delta: float) -> void:
+	if _cancelled:
+		set_process(false)
+		logged.emit("Build cancelled")
+		cancelled.emit()
+		queue_free()
+		return
 	_elapsed += delta
 	if _elapsed < _upload_seconds:
 		var parts := int(_elapsed / _upload_seconds * PARTS)
