@@ -9,10 +9,11 @@ static func _expect_fixture(ctx: TestRunnerContext, fixture: String) -> void:
 
 	for platform: String in ['android', 'ios']:
 		var files:= ctx.load_file_lines(expected.path_join(platform + '.txt'))
-		var warnings:= ctx.load_file_lines(expected.path_join(platform + '.warnings.txt'))
+		var expected_warnings:= ctx.load_file_lines(expected.path_join(platform + '.warnings.txt'))
 
-		ctx.expect(ShipThisGlob.get_files_to_ship(project, platform), files)
-		ctx.expect(ShipThisGlob.get_warnings(project, platform), warnings)
+		var warnings := PackedStringArray()
+		ctx.expect(ShipThisGlob.get_files_to_ship(project, platform, warnings), files)
+		ctx.expect(warnings, expected_warnings)
 
 
 static func matches_the_cli_file_selection_for_basic(ctx: TestRunnerContext) -> void:

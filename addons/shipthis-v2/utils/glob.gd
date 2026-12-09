@@ -47,8 +47,13 @@ const DEFAULT_TIERS := {
 
 
 ## Files the CLI would ship for `platform` ('android' or 'ios'), sorted like `LC_ALL=C sort`.
-static func get_files_to_ship(path: String, platform: String) -> PackedStringArray:
+## Any warning about the globs found in `shipthis.json` is appended to `warnings`.
+static func get_files_to_ship(path: String, platform: String, warnings: PackedStringArray) -> PackedStringArray:
 	var rules := _ruleset(path, platform)
+	var warning: String = rules['warning']
+	if not warning.is_empty():
+		warnings.append(warning)
+
 	var include := _compile(rules['include'])
 	var exclude := _compile(rules['exclude'])
 
@@ -56,14 +61,6 @@ static func get_files_to_ship(path: String, platform: String) -> PackedStringArr
 	_collect_files(path, '', include, exclude, files)
 	files.sort()
 	return files
-
-
-## Warning the CLI prints when using the globs found in `shipthis.json`.
-static func get_warnings(path: String, platform: String) -> PackedStringArray:
-	var warning: String = _ruleset(path, platform)['warning']
-	if warning.is_empty():
-		return PackedStringArray()
-	return PackedStringArray([warning])
 
 
 static func _ruleset(path: String, platform: String) -> Dictionary:
