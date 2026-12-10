@@ -1,0 +1,6 @@
+export_presets.cfg
+icon.svg
+icon.svg.import
+project.godot
+scenes/main.tscn
+scripts/player.gd

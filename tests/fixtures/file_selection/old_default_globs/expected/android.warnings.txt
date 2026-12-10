@@ -1,0 +1,1 @@
+The default exclude globs in shipthis.json are out of date - using the new defaults. Replace globs.base.exclude in shipthis.json to remove this warning. Learn more: https://shipth.is/docs/guides/controlling-uploaded-files

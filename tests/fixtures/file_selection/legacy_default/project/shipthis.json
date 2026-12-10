@@ -1,0 +1,42 @@
+{
+  "shippedFilesGlobs": [
+    "**/*"
+  ],
+  "ignoredFilesGlobs": [
+    ".git",
+    ".gitignore",
+    "shipthis.json",
+    "shipthis-*.zip",
+    ".godot/**",
+    ".nomedia",
+    ".import/**",
+    "export.cfg",
+    "export_credentials.cfg",
+    "*.translation",
+    ".mono/**",
+    "data_*/**",
+    "mono_crash.*.json",
+    "*.apk",
+    "*.aab",
+    ".DS_Store",
+    "Thumbs.db",
+    "*.iml",
+    ".idea/",
+    ".vscode/",
+    ".gradle/",
+    "**/build/",
+    "local.properties",
+    "*.jks",
+    "*.keystore",
+    "keystore.properties",
+    ".cxx/",
+    ".externalNativeBuild/",
+    "*.log",
+    "*.tmp",
+    "*.temp",
+    "*.swp",
+    "*.swo",
+    "*~",
+    ".env"
+  ]
+}
