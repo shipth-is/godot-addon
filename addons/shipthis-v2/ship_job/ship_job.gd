@@ -16,17 +16,11 @@ signal cancelled
 
 var target := ""
 var path := ""
-var config := {}
-var plugin: STPlugin
 
 var _ctx: STShipContext
 var _steps: Array = []
 var _cancelled := false
 var _started := false
-
-
-func _init(p_plugin = null) -> void:
-	plugin = p_plugin
 
 
 ## Starts the pipeline. `steps` is optional so tests can inject fake stages.
@@ -36,12 +30,9 @@ func start(steps: Array = []) -> void:
 	_started = true
 
 	_ctx = STShipContext.new()
-	_ctx.plugin = plugin
 	_ctx.target = target
 	_ctx.project_path = ProjectSettings.globalize_path("res://")
 	_ctx.output_path = path
-	_ctx.config = config
-	_ctx.upload_url = str(config.get("upload_url", ""))
 
 	if steps.is_empty():
 		steps = [STZipStep.new(), STUploadStep.new()]

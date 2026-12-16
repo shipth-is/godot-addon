@@ -50,12 +50,10 @@ func _exit_tree() -> void:
 
 
 ## Starts ship job in the background. Returns the job so callers can await it.
-## `config` may carry an upload_url; without one the upload step is simulated.
-func start_job(target: String, path: String, config: Dictionary = {}) -> Node:
-	var job := STShipJob.new(self)
+func start_job(target: String, path: String) -> Node:
+	var job := STShipJob.new()
 	job.target = target
 	job.path = path
-	job.config = config
 	job.progressed.connect(_on_job_progress)
 	job.logged.connect(_log)
 	job.finished.connect(_on_job_finished)

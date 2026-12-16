@@ -24,8 +24,6 @@ func _init() -> void:
 func run(ctx: STShipContext) -> Error:
 	var url := ctx.upload_url
 	if url.is_empty():
-		url = str(ctx.config.get("upload_url", ""))
-	if url.is_empty():
 		self.logged.emit(STPlugin.LogLevel.DEBUG, "No upload_url configured - simulating upload")
 		await _mock_upload(ctx)
 		return OK

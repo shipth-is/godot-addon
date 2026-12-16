@@ -10,7 +10,6 @@ const PATH := "res://build/game.aab"
 class FakeStep extends STShipStep:
 	var result: Error = OK
 	var fractions: Array[float] = []
-	var seen_plugin = null
 	var seen_zip := ""
 	var wrote_zip := ""
 	var runs := 0
@@ -23,7 +22,6 @@ class FakeStep extends STShipStep:
 
 	func run(ctx) -> Error:
 		runs += 1
-		seen_plugin = ctx.plugin
 		seen_zip = ctx.zip_path
 		if not wrote_zip.is_empty():
 			ctx.zip_path = wrote_zip
@@ -59,11 +57,10 @@ class Recorder:
 		cancellations += 1
 
 
-static func _start(steps: Array, recorder: Recorder, plugin = null, config := {}) -> STShipJob:
-	var job := STShipJob.new(plugin)
+static func _start(steps: Array, recorder: Recorder) -> STShipJob:
+	var job := STShipJob.new()
 	job.target = "Android"
 	job.path = PATH
-	job.config = config
 	recorder.listen(job)
 	job.start(steps)
 	return job
@@ -100,17 +97,14 @@ static func normalizes_step_weights(ctx: TestRunnerContext) -> void:
 	job.free()
 
 
-static func forwards_plugin_and_zip_path_between_steps(ctx: TestRunnerContext) -> void:
-	var plugin := "the-plugin"
+static func forwards_zip_path_between_steps(ctx: TestRunnerContext) -> void:
 	var zip := FakeStep.new("Zip", 0.5)
-	zip.wrote_zip = "/tmp/opencode/shipthis-handoff.zip"
+	zip.wrote_zip = "user:///shipthis-handoff.zip"
 	var upload := FakeStep.new("Upload", 0.5)
 	var recorder := Recorder.new()
-	var job := _start([zip, upload], recorder, plugin)
+	var job := _start([zip, upload], recorder)
 
-	ctx.expect(zip.seen_plugin, plugin)
-	ctx.expect(upload.seen_plugin, plugin)
-	ctx.expect(upload.seen_zip, "/tmp/opencode/shipthis-handoff.zip")
+	ctx.expect(upload.seen_zip, "user:///shipthis-handoff.zip")
 	ctx.expect(zip.runs, 1)
 	ctx.expect(upload.runs, 1)
 	job.free()
@@ -124,7 +118,7 @@ static func a_failed_step_stops_the_pipeline(ctx: TestRunnerContext) -> void:
 
 	ctx.expect(upload.runs, 0)
 	ctx.expect(recorder.finished, [[false, PATH]])
-	ctx.expect(recorder.logs[0].begins_with("Zipping project failed"))
+	ctx.expect(recorder.logs[0][1].begins_with("Zipping project failed"))
 	job.free()
 
 
@@ -132,7 +126,7 @@ static func cancelling_inside_a_step_skips_the_rest(ctx: TestRunnerContext) -> v
 	var zip := FakeStep.new("Zipping project", 0.5)
 	var upload := FakeStep.new("Uploading to server", 0.5)
 	var recorder := Recorder.new()
-	var job := STShipJob.new(null)
+	var job := STShipJob.new()
 	job.target = "Android"
 	job.path = PATH
 	recorder.listen(job)
@@ -142,5 +136,5 @@ static func cancelling_inside_a_step_skips_the_rest(ctx: TestRunnerContext) -> v
 	ctx.expect(upload.runs, 0)
 	ctx.expect(recorder.cancellations, 1)
 	ctx.expect(recorder.finished, [])
-	ctx.expect(recorder.logs.has("Build cancelled"), true)
+	ctx.expect(recorder.logs.has([STPlugin.LogLevel.INFO, "Build cancelled"]), true)
 	job.free()
