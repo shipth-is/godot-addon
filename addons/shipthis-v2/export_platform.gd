@@ -119,10 +119,9 @@ func _poll_export() -> bool:
 	return false
 
 
-func _run(preset: EditorExportPreset, _device: int, _debug_flags: int) -> Error:
+func _run(_preset: EditorExportPreset, _device: int, _debug_flags: int) -> Error:
 	var ext := "aab" if target == "Android" else "ipa"
 	var path := ProjectSettings.globalize_path("res://build/oneclick.%s" % ext)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var seconds: float = preset.get_or_env("mock/build_seconds", "")
-	plugin.start_job(target, path, seconds)
+	plugin.start_job(target, path)
 	return OK

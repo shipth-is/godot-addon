@@ -5,9 +5,9 @@ extends EditorPlugin
 ## The dialog is a GDScript copy of Godot's editor ProgressDialog: it covers the
 ## window, blocks interaction and offers a Cancel button that stops the job.
 
-const Platform = preload("res://addons/shipthis-v2/export_platform.gd")
-const ShipJob = preload("res://addons/shipthis-v2/ship_job/ship_job.gd")
-const ProgressDialog = preload("res://addons/shipthis-v2/ui/progress_dialog.gd")
+const STExportPlatform = preload("res://addons/shipthis-v2/export_platform.gd")
+const STShipJob = preload("res://addons/shipthis-v2/ship_job/ship_job.gd")
+const STProgressDialog = preload("res://addons/shipthis-v2/ui/progress_dialog.gd")
 
 const TEMP_DIR := "res://.godot/shipth-is/"
 
@@ -15,15 +15,21 @@ var _platforms: Array[EditorExportPlatformExtension] = []
 var _dialog: CenterContainer
 var _active_job: Node
 
+enum LogLevel {
+	INFO,
+	WARN,
+	ERROR,
+	DEBUG,
+}
 
 func _enter_tree() -> void:
 	if not OS.has_feature("headless"):
-		_dialog = ProgressDialog.new()
+		_dialog = STProgressDialog.new()
 		EditorInterface.get_base_control().add_child(_dialog)
 		_dialog.cancelled.connect(_on_dialog_cancelled)
 
 	for target in ["Android", "iOS"]:
-		var platform := Platform.new()
+		var platform := STExportPlatform.new()
 		platform.target = target
 		platform.plugin = self
 		add_export_platform(platform)
@@ -44,12 +50,14 @@ func _exit_tree() -> void:
 
 
 ## Starts ship job in the background. Returns the job so callers can await it.
-func start_job(target: String, path: String) -> Node:
-	var job := ShipJob.new()
+## `config` may carry an upload_url; without one the upload step is simulated.
+func start_job(target: String, path: String, config: Dictionary = {}) -> Node:
+	var job := STShipJob.new(self)
 	job.target = target
 	job.path = path
+	job.config = config
 	job.progressed.connect(_on_job_progress)
-	job.logged.connect(_on_job_log)
+	job.logged.connect(_log)
 	job.finished.connect(_on_job_finished)
 	job.cancelled.connect(_on_job_cancelled)
 	add_child(job)
@@ -58,7 +66,8 @@ func start_job(target: String, path: String) -> Node:
 	if _dialog != null:
 		_dialog.present("Exporting to ShipThis (%s)" % target, 100, true)
 
-	print("[ShipThis] %s build started" % target)
+	_log(LogLevel.INFO, "[ShipThis] %s build started" % target)
+	job.start()
 	return job
 
 
@@ -67,9 +76,17 @@ func _on_job_progress(stage: String, percent: float) -> void:
 		_dialog.step(stage, percent)
 
 
-func _on_job_log(line: String) -> void:
+func _log(level: LogLevel, line: String) -> void:
 	# The log stays in the editor's Output panel, as in the stock export flow.
-	print("[ShipThis] ", line)
+	match level:
+		LogLevel.INFO:
+			print_rich("INFO: [b][lb]ShipThis[rb]:[/b] ", line)
+		LogLevel.WARN:
+			push_warning('WARN: [ShipThis]: ', line)
+		LogLevel.ERROR:
+			push_error('ERROR: [ShipThis]: ', line)
+		LogLevel.DEBUG:
+			print_rich("DEBUG: [color=dimgray][b][lb]ShipThis[rb]:[/b] ", line, "[/color]")
 
 
 func _on_job_finished(ok: bool, path: String) -> void:
