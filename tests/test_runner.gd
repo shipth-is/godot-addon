@@ -24,7 +24,9 @@ func _initialize() -> void:
 		for method: String in methods:
 			_cursor = [file, method]
 			print('%s :: %s' % _cursor)
-			script.call(method, self)
+			# Await so coroutine tests (e.g. socket uploads) finish before quit.
+			# Awaiting a synchronous call returns immediately.
+			await script.call(method, self)
 
 	self.quit(0 if _passing else 1)
 
