@@ -1,4 +1,3 @@
-class_name ShipThisGlob
 extends RefCounted
 
 ## Port of the CLI's `utils/ship/glob.ts` file selection.
@@ -7,7 +6,9 @@ extends RefCounted
 ## the legacy formats and their warnings), then walks the project with the same
 ## matching semantics as fast-glob: dot files are included, `*` never crosses a
 ## directory separator, `**/` matches zero or more directories, and a pattern
-## ending in `/` only matches directories (so, with files only, it matches nothing).
+## ending in `/` only matches directories. Like fast-glob, a static exclude (e.g.
+## `.git`) prunes the whole directory, while a dynamic one (e.g. `*.xcarchive`)
+## only matches files, so `game.xcarchive/Info.plist` is still shipped.
 
 const LEARN_MORE := 'Learn more: https://shipth.is/docs/guides/controlling-uploaded-files'
 const WARN_LEGACY_DEFAULT := 'Using legacy default globs - you should upgrade to the new globs. ' + LEARN_MORE
@@ -56,9 +57,10 @@ static func get_files_to_ship(path: String, platform: String, warnings: PackedSt
 
 	var include := _compile(rules['include'])
 	var exclude := _compile(rules['exclude'])
+	var exclude_dirs := _compile_dir_patterns(rules['exclude'])
 
 	var files := PackedStringArray()
-	_collect_files(path, '', include, exclude, files)
+	_collect_files(path, '', include, exclude, exclude_dirs, files)
 	files.sort()
 	return files
 
@@ -184,11 +186,37 @@ static func _matches_any(path: String, patterns: Array[RegEx]) -> bool:
 	return false
 
 
+## fast-glob only uses ignore patterns to prune a directory when the pattern is
+## static (no glob magic in its last segment) or ends in `/**`. Dynamic patterns
+## such as `*.xcarchive` are matched against files only, so a directory with
+## that name is still traversed and its contents can be shipped.
+static func _compile_dir_patterns(patterns: PackedStringArray) -> Array[RegEx]:
+	var compiled: Array[RegEx] = []
+	for pattern in patterns:
+		var name := pattern.trim_suffix('/')
+		if name.is_empty():
+			continue
+		if name.ends_with('/**'):
+			# Match the directory itself, so `**/.idea/**` prunes `.idea/`.
+			name = name.substr(0, name.length() - 3)
+		elif _has_magic(name.get_file()):
+			continue
+		var regex := RegEx.new()
+		if regex.compile(_regex_for(name)) == OK:
+			compiled.append(regex)
+	return compiled
+
+
+static func _has_magic(text: String) -> bool:
+	return text.contains('*') or text.contains('?') or text.contains('[') or text.contains('{')
+
+
 static func _collect_files(
 	root: String,
 	relative_dir: String,
 	include: Array[RegEx],
 	exclude: Array[RegEx],
+	exclude_dirs: Array[RegEx],
 	files: PackedStringArray,
 ) -> void:
 	var dir := DirAccess.open(root if relative_dir.is_empty() else root.path_join(relative_dir))
@@ -202,7 +230,8 @@ static func _collect_files(
 		if entry != '.' and entry != '..':
 			var relative := relative_dir.path_join(entry) if not relative_dir.is_empty() else entry
 			if dir.current_is_dir():
-				_collect_files(root, relative, include, exclude, files)
+				if not _matches_any(relative, exclude_dirs):
+					_collect_files(root, relative, include, exclude, exclude_dirs, files)
 			elif _matches_any(relative, include) and not _matches_any(relative, exclude):
 				files.append(relative)
 		entry = dir.get_next()

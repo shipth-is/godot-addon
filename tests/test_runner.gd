@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 		for method: String in methods:
 			_cursor = [file, method]
+			print('%s :: %s' % _cursor)
 			script.call(method, self)
 
 	self.quit(0 if _passing else 1)
@@ -71,7 +72,7 @@ func load_file_lines(path: String) -> PackedStringArray:
 	return lines
 
 
-func expect(actual, expected) -> void:
+func expect(actual, expected = true)-> void:
 	var file:= _results.get_or_add(_cursor[0], {}) as Dictionary
 	var test:= file.get_or_add(_cursor[1], []) as Array
 
