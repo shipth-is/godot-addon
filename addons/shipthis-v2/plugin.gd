@@ -106,7 +106,7 @@ func _log(level: LogLevel, line: String) -> void:
 	# The log stays in the editor's Output panel, as in the stock export flow.
 	match level:
 		LogLevel.INFO:
-			print_rich("INFO: [b][ShipThis]:[/b] ", line)
+			print_rich("INFO: [color=powderblue][b][ShipThis]:[/b] ", line, "[/color]")
 		LogLevel.WARN:
 			push_warning('[ShipThis]: ', line)
 		LogLevel.ERROR:
