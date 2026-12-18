@@ -1,6 +1,6 @@
 extends RefCounted
 
-const STAuth = preload("res://addons/shipthis-v2/utils/auth.gd")
+const STAuth = preload("res://addons/shipthis-v2/services/auth.gd")
 
 const AUTH_PATH := "user://shipthis-auth-test.json"
 const PROJECT_PATH := "user://shipthis-project-test.json"

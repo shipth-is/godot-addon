@@ -5,9 +5,10 @@ extends "res://addons/shipthis-v2/ship_job/ship_step.gd"
 ## the CLI does. All the details (zip hash, git info) were prepared by earlier
 ## steps and are read from the context. The response is an array of jobs; the
 ## first one is kept in the context for later steps (log, download).
+## The HTTP/auth work lives in STApi; this step builds the request body from
+## the context and maps the response back into it.
 
-const STAuth = preload("res://addons/shipthis-v2/utils/auth.gd")
-const STHttpClient = preload("res://addons/shipthis-v2/utils/http_client.gd")
+const STApi = preload("res://addons/shipthis-v2/services/api.gd")
 
 
 func _init() -> void:
@@ -18,45 +19,27 @@ func _init() -> void:
 func run(ctx: STShipContext) -> Error:
 	self.progressed.emit(0.0)
 
-	var token := STAuth.get_token()
-	if token.is_empty():
-		self.logged.emit(STPlugin.LogLevel.ERROR, "Not logged in to ShipThis: run `shipthis login` first")
-		return ERR_INVALID_PARAMETER
-
 	var ticket_id := ctx.upload_ticket_id
 	if ticket_id.is_empty():
 		self.logged.emit(STPlugin.LogLevel.ERROR, "No upload ticket: cannot start the build")
 		return ERR_INVALID_PARAMETER
 
 	var body := build_body(ctx)
-	var url := "%s/upload/start/%s" % [STAuth.get_api_url(), ticket_id]
-	var headers := PackedStringArray([
-		"Content-Type: application/json",
-		"Authorization: Bearer %s" % token,
-	])
 
 	self.logged.emit(STPlugin.LogLevel.INFO, "Starting build for %s..." % ctx.target)
-	var client := STHttpClient.new()
-	var result: Dictionary = await client.request(url, HTTPClient.METHOD_POST, headers, JSON.stringify(body), ctx)
+	var api := STApi.new()
+	var result: Dictionary = await api.start_job(ticket_id, body, ctx)
 
-	var err := int(result.get("error", FAILED)) as Error
-	var code := int(result.get("code", 0))
-	if ctx.cancelled:
-		return FAILED
-	if err != OK:
-		self.logged.emit(STPlugin.LogLevel.ERROR, "Failed to start build: %s" % error_string(err))
-		return err if err != FAILED else ERR_CANT_CONNECT
-	if not is_success(code):
-		var message := _error_message(str(result.get("body", "")))
-		self.logged.emit(STPlugin.LogLevel.ERROR, "Failed to start build (HTTP %d): %s" % [code, message])
-		return ERR_QUERY_FAILED
+	if not bool(result.get("ok", false)):
+		self.logged.emit(STPlugin.LogLevel.ERROR, str(result.get("message", "Failed to start build")))
+		return int(result.get("error", FAILED)) as Error
 
-	var parsed: Variant = JSON.parse_string(str(result.get("body", "")))
-	if not parsed is Array or (parsed as Array).is_empty():
+	var jobs: Variant = result.get("data", [])
+	if not jobs is Array or (jobs as Array).is_empty():
 		self.logged.emit(STPlugin.LogLevel.ERROR, "No jobs were created. Check the game configuration on shipth.is")
 		return ERR_INVALID_DATA
 
-	var first: Variant = (parsed as Array)[0]
+	var first: Variant = (jobs as Array)[0]
 	if not first is Dictionary:
 		self.logged.emit(STPlugin.LogLevel.ERROR, "Invalid job response from server")
 		return ERR_INVALID_DATA
@@ -88,17 +71,3 @@ static func build_body(ctx: STShipContext) -> Dictionary:
 	# useEncryption is deliberately absent: the backend uses the game's setting,
 	# as the CLI does when --useEncryption is not passed.
 	return body
-
-
-static func is_success(code: int) -> bool:
-	return code >= 200 and code < 300
-
-
-## Pull a human-readable message out of an API error body when possible.
-static func _error_message(body: String) -> String:
-	if body.is_empty():
-		return "no response body"
-	var parsed: Variant = JSON.parse_string(body)
-	if parsed is Dictionary and (parsed as Dictionary).has("error"):
-		return str((parsed as Dictionary).get("error"))
-	return body.substr(0, 200)

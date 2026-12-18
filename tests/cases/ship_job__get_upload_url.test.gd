@@ -2,7 +2,7 @@ extends RefCounted
 
 const GetUploadUrlStep = preload("res://addons/shipthis-v2/ship_job/steps/get_upload_url.gd")
 const STShipContext = preload("res://addons/shipthis-v2/ship_job/ship_context.gd")
-const STAuth = preload("res://addons/shipthis-v2/utils/auth.gd")
+const STAuth = preload("res://addons/shipthis-v2/services/auth.gd")
 
 const AUTH_PATH := "user://shipthis-step-auth.json"
 const PROJECT_PATH := "user://shipthis-step-project.json"
@@ -38,7 +38,8 @@ static func missing_token_fails_without_request(ctx: TestRunnerContext) -> void:
 	_reset()
 
 	ctx.expect(result, ERR_INVALID_PARAMETER)
-	ctx.expect((setup[2] as Recorder).logs.has("Not logged in to ShipThis: run `shipthis login` first"), true)
+	ctx.expect((setup[2] as Recorder).logs.has(
+		"Not logged in to ShipThis: run `shipthis login` first"), true)
 	ctx.expect((setup[2] as Recorder).progress, [0.0])
 
 
@@ -51,17 +52,6 @@ static func missing_project_id_fails(ctx: TestRunnerContext) -> void:
 
 	ctx.expect(result, ERR_INVALID_PARAMETER)
 	ctx.expect((setup[2] as Recorder).logs.has("No project id found in shipthis.json"), true)
-
-
-static func error_message_extracts_api_error(ctx: TestRunnerContext) -> void:
-	ctx.expect(GetUploadUrlStep._error_message('{"error":"Nope"}'), "Nope")
-	ctx.expect(GetUploadUrlStep._error_message(""), "no response body")
-
-
-static func is_success_matches_2xx(ctx: TestRunnerContext) -> void:
-	ctx.expect(GetUploadUrlStep.is_success(200), true)
-	ctx.expect(GetUploadUrlStep.is_success(299), true)
-	ctx.expect(GetUploadUrlStep.is_success(401), false)
 
 
 static func _set_creds(token: String, project_id: String) -> void:

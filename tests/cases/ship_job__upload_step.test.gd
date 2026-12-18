@@ -49,20 +49,6 @@ static func missing_upload_url_fails(ctx: TestRunnerContext) -> void:
 	ctx.expect((setup[2] as Recorder).logs.has("No upload url: request an upload ticket first"), true)
 
 
-static func error_message_extracts_s3_details(ctx: TestRunnerContext) -> void:
-	ctx.expect(UploadStep._error_message(
-		'<Error><Code>AccessDenied</Code><Message>Nope</Message></Error>'),
-		"AccessDenied - Nope")
-	ctx.expect(UploadStep._error_message(""), "no response body")
-	ctx.expect(UploadStep._error_message("garbage response"), "garbage response")
-
-
-static func is_success_matches_2xx(ctx: TestRunnerContext) -> void:
-	ctx.expect(UploadStep.is_success(200), true)
-	ctx.expect(UploadStep.is_success(299), true)
-	ctx.expect(UploadStep.is_success(403), false)
-
-
 static func _make_step(upload_url: String) -> Array:
 	var step := UploadStep.new()
 	var step_ctx := STShipContext.new()
