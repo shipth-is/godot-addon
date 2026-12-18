@@ -5,7 +5,7 @@ extends "res://addons/shipthis-v2/ship_job/ship_step.gd"
 ## GetUploadUrlStep. The CLI does a single HTTP PUT with the raw zip bytes,
 ## `Content-Type: application/zip` and `Content-Length`; the signed url is the
 ## credential, so no Authorization header is sent. The build is started later
-## from ctx.upload_ticket_id by a "start jobs" step.
+## by StartJobStep, using ctx.upload_ticket_id from the upload ticket step.
 
 const STHttpClient = preload("res://addons/shipthis-v2/utils/http_client.gd")
 

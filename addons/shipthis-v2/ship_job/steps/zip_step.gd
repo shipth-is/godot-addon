@@ -58,7 +58,30 @@ func run(ctx: STShipContext) -> Error:
 
 	ctx.zip_path = zip_path
 	self.logged.emit(STPlugin.LogLevel.INFO, "Zip ready: %s" % zip_path)
+
+	ctx.zip_file_md5 = hash_file(zip_path)
+	self.logged.emit(STPlugin.LogLevel.DEBUG, "Zip SHA-256: %s" % ctx.zip_file_md5)
 	return OK
+
+
+## SHA-256 hex of the finished archive. The CLI calls this field zipFileMd5
+## even though it hashes with sha256, so we keep the same name for parity.
+static func hash_file(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	var hash_ctx := HashingContext.new()
+	if hash_ctx.start(HashingContext.HASH_SHA256) != OK:
+		file.close()
+		return ""
+	while not file.eof_reached():
+		var chunk := file.get_buffer(1024 * 1024)
+		if chunk.is_empty():
+			break
+		if hash_ctx.update(chunk) != OK:
+			break
+	file.close()
+	return hash_ctx.finish().hex_encode()
 
 
 static func get_zip_dir() -> String:
