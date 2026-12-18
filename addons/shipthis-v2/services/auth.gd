@@ -15,6 +15,7 @@ const API_VERSION := "api/1.0.0"
 static var auth_file_path_override: String = ""
 static var project_file_path_override: String = ""
 static var api_url_override: String = ""
+static var web_url_override: String = ""
 
 
 ## The CLI stores its login in the user's home directory.
@@ -69,6 +70,35 @@ static func get_api_url() -> String:
 	var is_public := domain.contains(PRIMARY_DOMAIN)
 	var api_domain := ("api." if is_public else "") + domain
 	return "https://%s/%s" % [api_domain, API_VERSION]
+
+
+## Builds the browser (web UI) base URL. Unlike the API/websocket hosts, the
+## web UI has no subdomain prefix: public shipth.is and custom domains are
+## used as-is.
+static func get_web_url() -> String:
+	if not web_url_override.is_empty():
+		return web_url_override
+	var domain := STSettings.domain.strip_edges()
+	if domain == "":
+		domain = PRIMARY_DOMAIN
+	var scheme := "http" if is_localhost(domain) else "https"
+	return "%s://%s/" % [scheme, domain]
+
+
+## True for a loopback/localhost domain, which serves plain HTTP in local
+## development. Matches `localhost`, `127.0.0.1`, `[::1]`, `*.localhost`,
+## and hostnames with a port (e.g. `localhost:8080`).
+static func is_localhost(domain: String) -> bool:
+	var host := domain
+	# Strip an optional port (and brackets for IPv6) before matching.
+	if host.begins_with("["):
+		var end := host.find("]")
+		if end != -1:
+			host = host.substr(1, end - 1)
+	elif host.contains(":"):
+		host = host.substr(0, host.find(":"))
+	host = host.to_lower()
+	return host == "localhost" or host == "127.0.0.1" or host == "::1" or host.ends_with(".localhost")
 
 
 ## Builds the websocket base URL the same way the CLI does: public shipth.is

@@ -46,6 +46,27 @@ static func builds_api_url_like_the_cli(ctx: TestRunnerContext) -> void:
 	STAuth.api_url_override = ""
 
 
+static func builds_web_url_like_the_cli(ctx: TestRunnerContext) -> void:
+	STAuth.web_url_override = ""
+	ProjectSettings.set_setting("shipthis/general/domain", "")
+	ctx.expect(STAuth.get_web_url(), "https://shipth.is/")
+
+	ProjectSettings.set_setting("shipthis/general/domain", "develop.shipth.is")
+	ctx.expect(STAuth.get_web_url(), "https://develop.shipth.is/")
+
+	ProjectSettings.set_setting("shipthis/general/domain", "localhost:8080")
+	ctx.expect(STAuth.get_web_url(), "http://localhost:8080/")
+
+	ProjectSettings.set_setting("shipthis/general/domain", "127.0.0.1:3000")
+	ctx.expect(STAuth.get_web_url(), "http://127.0.0.1:3000/")
+
+	ProjectSettings.set_setting("shipthis/general/domain", "")
+
+	STAuth.web_url_override = "http://127.0.0.1:1234/"
+	ctx.expect(STAuth.get_web_url(), "http://127.0.0.1:1234/")
+	STAuth.web_url_override = ""
+
+
 static func _write(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)

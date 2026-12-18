@@ -9,6 +9,7 @@ const STGetUploadUrlStep = preload("res://addons/shipthis-v2/ship_job/steps/get_
 const STUploadStep = preload("res://addons/shipthis-v2/ship_job/steps/upload_step.gd")
 const STGitInfoStep = preload("res://addons/shipthis-v2/ship_job/steps/git_info_step.gd")
 const STStartJobStep = preload("res://addons/shipthis-v2/ship_job/steps/start_job_step.gd")
+const STShowLogsLinkStep = preload("res://addons/shipthis-v2/ship_job/steps/show_logs_link_step.gd")
 const STTailLogsStep = preload("res://addons/shipthis-v2/ship_job/steps/tail_logs_step.gd")
 const STDoneStep = preload("res://addons/shipthis-v2/ship_job/steps/done_step.gd")
 
@@ -56,6 +57,7 @@ func start(steps: Array = []) -> void:
 			STUploadStep.new(),
 			STGitInfoStep.new(),
 			STStartJobStep.new(),
+			STShowLogsLinkStep.new(),
 			STTailLogsStep.new(),
 			STDoneStep.new(),
 		]

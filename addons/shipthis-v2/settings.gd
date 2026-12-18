@@ -10,6 +10,12 @@ const CONFIG:= {
 		'hint': PROPERTY_HINT_PLACEHOLDER_TEXT,
 		'hint_string': 'shipth.is (default)',
 	},
+	'automatically_open_logs_in_browser': {
+		'category': 'general',
+		'basic': true,
+		'default': false,
+		'type': TYPE_BOOL,
+	},
 }
 
 
@@ -56,3 +62,7 @@ static func _get_config(name: String) -> Variant:
 
 static var domain: String:
 	get(): return _get_config('domain')
+
+
+static var open_logs_in_browser: bool:
+	get(): return bool(_get_config('automatically_open_logs_in_browser'))
