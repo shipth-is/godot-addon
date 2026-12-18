@@ -23,3 +23,6 @@ mono_crash.*.json
 
 # e2e build log
 /tests/e2e-build.log
+
+# local upload server artifacts
+/tests/tools/uploads/

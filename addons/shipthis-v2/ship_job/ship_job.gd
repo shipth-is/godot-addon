@@ -5,6 +5,7 @@ const STPlugin = preload("res://addons/shipthis-v2/plugin.gd")
 const STShipContext = preload("res://addons/shipthis-v2/ship_job/ship_context.gd")
 
 const STZipStep = preload("res://addons/shipthis-v2/ship_job/steps/zip_step.gd")
+const STGetUploadUrlStep = preload("res://addons/shipthis-v2/ship_job/steps/get_upload_url.gd")
 const STUploadStep = preload("res://addons/shipthis-v2/ship_job/steps/upload_step.gd")
 const STDoneStep = preload("res://addons/shipthis-v2/ship_job/steps/done_step.gd")
 
@@ -39,6 +40,7 @@ func start(steps: Array = []) -> void:
 	if steps.is_empty():
 		steps = [
 			STZipStep.new(),
+			STGetUploadUrlStep.new(),
 			STUploadStep.new(),
 			STDoneStep.new(),
 		]
