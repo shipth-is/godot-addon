@@ -71,6 +71,29 @@ func upload_zip(upload_url: String, content: PackedByteArray, ctx = null) -> Dic
 	return _result(true, OK, code, null, "Upload complete")
 
 
+## Fetches a page of existing log entries for a job. Used before subscribing
+## to the live log socket so entries emitted before we connected are not lost.
+## Returns data: {data: Array of log entries, nextCursor: String}.
+func get_job_logs(project_id: String, job_id: String, ctx = null, page_size := 100, cursor := "") -> Dictionary:
+	if project_id.is_empty() or job_id.is_empty():
+		return _result(false, ERR_INVALID_PARAMETER, 0, {},
+			"Missing project or job id: cannot fetch logs")
+	var path := "/projects/%s/jobs/%s/logs/?pageSize=%d" % [project_id, job_id, page_size]
+	if not cursor.is_empty():
+		path += "&cursor=%s" % cursor
+	return await _request(path, HTTPClient.METHOD_GET, "", ctx, true)
+
+
+## Fetches a single job's current state. A status fallback for the case where
+## a job:updated websocket event arrives before we subscribe (or is missed).
+func get_job(project_id: String, job_id: String, ctx = null) -> Dictionary:
+	if project_id.is_empty() or job_id.is_empty():
+		return _result(false, ERR_INVALID_PARAMETER, 0, {},
+			"Missing project or job id: cannot fetch job")
+	return await _request("/projects/%s/jobs/%s" % [project_id, job_id],
+		HTTPClient.METHOD_GET, "", ctx, true)
+
+
 ## Low-level passthrough for future endpoints. Uses the same auth/JSON
 ## handling as the semantic methods above.
 func post(path: String, body: Dictionary = {}, ctx = null) -> Dictionary:

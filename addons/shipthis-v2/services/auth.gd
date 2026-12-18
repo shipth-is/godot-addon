@@ -71,6 +71,18 @@ static func get_api_url() -> String:
 	return "https://%s/%s" % [api_domain, API_VERSION]
 
 
+## Builds the websocket base URL the same way the CLI does: public shipth.is
+## domains get a `ws.` prefix, custom domains are used as-is.
+static func get_ws_url() -> String:
+	var domain := STSettings.domain.strip_edges()
+	if domain == "":
+		domain = PRIMARY_DOMAIN
+
+	var is_public := domain.contains(PRIMARY_DOMAIN)
+	var ws_domain := ("ws." if is_public else "") + domain
+	return "wss://%s" % ws_domain
+
+
 static func _read_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
