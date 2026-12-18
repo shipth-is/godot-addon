@@ -20,3 +20,6 @@ mono_crash.*.json
 
 # Godot generated
 /.godot/
+
+# e2e build log
+/tests/e2e-build.log

@@ -3,8 +3,10 @@ extends Node
 
 const STPlugin = preload("res://addons/shipthis-v2/plugin.gd")
 const STShipContext = preload("res://addons/shipthis-v2/ship_job/ship_context.gd")
+
 const STZipStep = preload("res://addons/shipthis-v2/ship_job/steps/zip_step.gd")
 const STUploadStep = preload("res://addons/shipthis-v2/ship_job/steps/upload_step.gd")
+const STDoneStep = preload("res://addons/shipthis-v2/ship_job/steps/done_step.gd")
 
 ## Orchestrates the ship pipeline. It owns step order, progress weighting,
 ## cancellation and cleanup; the work itself lives in ShipStep subclasses.
@@ -35,7 +37,12 @@ func start(steps: Array = []) -> void:
 	_ctx.output_path = path
 
 	if steps.is_empty():
-		steps = [STZipStep.new(), STUploadStep.new()]
+		steps = [
+			STZipStep.new(),
+			STUploadStep.new(),
+			STDoneStep.new(),
+		]
+
 	for step in steps:
 		add_child(step)
 		_steps.append(step)
@@ -97,8 +104,7 @@ func _handle_cancelled() -> void:
 
 func _cleanup() -> void:
 	if _ctx != null:
-		# TODO: uncomment this
-		# STZipStep.cleanup(_ctx.zip_path)
+		STZipStep.cleanup(_ctx.zip_path)
 		pass
 
 

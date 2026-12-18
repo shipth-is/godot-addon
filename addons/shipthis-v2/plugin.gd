@@ -67,7 +67,7 @@ func start_job(target: String, path: String) -> Node:
 	if _dialog != null:
 		_dialog.present("Exporting to ShipThis (%s)" % target, 100, true)
 
-	_log(LogLevel.INFO, "[ShipThis] %s build started" % target)
+	_log(LogLevel.INFO, "%s build started" % target)
 	job.start()
 	return job
 
@@ -81,13 +81,13 @@ func _log(level: LogLevel, line: String) -> void:
 	# The log stays in the editor's Output panel, as in the stock export flow.
 	match level:
 		LogLevel.INFO:
-			print_rich("INFO: [b][lb]ShipThis[rb]:[/b] ", line)
+			print_rich("INFO: [b][ShipThis]:[/b] ", line)
 		LogLevel.WARN:
-			push_warning('WARN: [ShipThis]: ', line)
+			push_warning('[ShipThis]: ', line)
 		LogLevel.ERROR:
-			push_error('ERROR: [ShipThis]: ', line)
+			push_error('[ShipThis]: ', line)
 		LogLevel.DEBUG:
-			print_rich("DEBUG: [color=dimgray][b][lb]ShipThis[rb]:[/b] ", line, "[/color]")
+			print_rich("DEBUG: [color=dimgray][b][ShipThis]:[/b] ", line, "[/color]")
 
 
 func _on_job_finished(ok: bool, path: String) -> void:
