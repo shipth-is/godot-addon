@@ -5,6 +5,7 @@ extends EditorPlugin
 ## The dialog is a GDScript copy of Godot's editor ProgressDialog: it covers the
 ## window, blocks interaction and offers a Cancel button that stops the job.
 
+const STSettings = preload("res://addons/shipthis-v2/settings.gd")
 const STExportPlatform = preload("res://addons/shipthis-v2/export_platform.gd")
 const STShipJob = preload("res://addons/shipthis-v2/ship_job/ship_job.gd")
 const STProgressDialog = preload("res://addons/shipthis-v2/ui/progress_dialog.gd")
@@ -23,6 +24,8 @@ enum LogLevel {
 }
 
 func _enter_tree() -> void:
+	STSettings.setup_settings()
+
 	if not OS.has_feature("headless"):
 		_dialog = STProgressDialog.new()
 		EditorInterface.get_base_control().add_child(_dialog)
