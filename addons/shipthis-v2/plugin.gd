@@ -11,6 +11,8 @@ const STShipJob = preload("res://addons/shipthis-v2/ship_job/ship_job.gd")
 const STProgressDialog = preload("res://addons/shipthis-v2/ui/progress_dialog.gd")
 
 const TEMP_DIR := "res://.godot/shipth-is/"
+const BLOCKING_POLL_MS := 20
+const BLOCKING_TIMEOUT_SECONDS := 300.0
 
 var _platforms: Array[EditorExportPlatformExtension] = []
 var _dialog: CenterContainer
@@ -53,7 +55,7 @@ func _exit_tree() -> void:
 
 
 ## Starts ship job in the background. Returns the job so callers can await it.
-func start_job(target: String, path: String) -> Node:
+func start_job(target: String, path: String, autostart := true) -> Node:
 	var job := STShipJob.new()
 	job.target = target
 	job.path = path
@@ -68,8 +70,31 @@ func start_job(target: String, path: String) -> Node:
 		_dialog.present("Exporting to ShipThis (%s)" % target, 100, true)
 
 	_log(LogLevel.INFO, "%s build started" % target)
-	job.start()
+	if autostart:
+		job.start()
 	return job
+
+
+## Runs a job to completion by blocking the calling thread. Godot's
+## `--export-release` tears down the editor as soon as `_export_project`
+## returns, so a coroutine would never get to finish. Headless exports use
+## this to wait for the pipeline; the interactive editor keeps the job
+## running in the background behind the progress dialog.
+func start_job_blocking(target: String, path: String) -> Error:
+	# No frames are pumped while this thread is blocked, so the steps'
+	# cooperative yields must not wait for process_frame.
+	var job := start_job(target, path, false)
+	job.run_synchronously = true
+	job.start()
+
+	var finished_at := Time.get_ticks_msec() + int(BLOCKING_TIMEOUT_SECONDS * 1000.0)
+	while not job.is_done and Time.get_ticks_msec() < finished_at:
+		OS.delay_msec(BLOCKING_POLL_MS)
+
+	if not job.is_done:
+		_log(LogLevel.ERROR, "Timed out waiting for the %s build" % target)
+		return ERR_TIMEOUT
+	return OK if job.finished_successfully else FAILED
 
 
 func _on_job_progress(stage: String, percent: float) -> void:

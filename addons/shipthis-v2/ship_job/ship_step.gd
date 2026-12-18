@@ -28,8 +28,9 @@ func cancel() -> void:
 
 
 ## Yield one frame when running inside the editor, so the UI can repaint.
-## When there is no tree (unit tests) this resolves synchronously.
-func yield_frame() -> void:
+## When there is no tree (unit tests), or a blocking export is in progress,
+## this resolves synchronously.
+func yield_frame(ctx: STShipContext) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	if tree != null:
+	if tree != null and not ctx.run_synchronously:
 		await tree.process_frame

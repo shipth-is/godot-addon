@@ -20,10 +20,18 @@ signal cancelled
 var target := ""
 var path := ""
 
+## When true, steps skip frame yields (used by the blocking headless export).
+var run_synchronously := false
+
 var _ctx: STShipContext
 var _steps: Array = []
 var _cancelled := false
 var _started := false
+
+# Exposed for the blocking headless export loop; lambdas capture locals by
+# value in GDScript, so callers poll these instead of connecting a signal.
+var is_done := false
+var finished_successfully := false
 
 
 ## Starts the pipeline. `steps` is optional so tests can inject fake stages.
@@ -36,6 +44,7 @@ func start(steps: Array = []) -> void:
 	_ctx.target = target
 	_ctx.project_path = ProjectSettings.globalize_path("res://")
 	_ctx.output_path = path
+	_ctx.run_synchronously = run_synchronously
 
 	if steps.is_empty():
 		steps = [
@@ -78,12 +87,16 @@ func _run() -> void:
 			return _handle_cancelled()
 		if err != OK:
 			logged.emit(STPlugin.LogLevel.INFO, "%s failed: %s" % [step.label, error_string(err)])
+			finished_successfully = false
+			is_done = true
 			finished.emit(false, path)
 			_cleanup()
 			queue_free()
 			return
 		base += share * 100.0
 
+	finished_successfully = true
+	is_done = true
 	finished.emit(true, _ctx.output_path)
 	_cleanup()
 	queue_free()
@@ -99,6 +112,8 @@ func _on_step_log(level: STPlugin.LogLevel, line: String) -> void:
 
 func _handle_cancelled() -> void:
 	logged.emit(STPlugin.LogLevel.INFO, "Build cancelled")
+	finished_successfully = false
+	is_done = true
 	cancelled.emit()
 	_cleanup()
 	queue_free()

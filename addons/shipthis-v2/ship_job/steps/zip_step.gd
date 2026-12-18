@@ -49,7 +49,7 @@ func run(ctx: STShipContext) -> Error:
 		self.progressed.emit(float(index) / float(total))
 
 		if index % 8 == 0:
-			await self.yield_frame()
+			await self.yield_frame(ctx)
 
 	zip.close()
 	if ctx.cancelled:

@@ -80,7 +80,7 @@ static func is_success(code: int) -> bool:
 ## Streams the file to the endpoint and waits for the response status line.
 ## Always returns a Dictionary: error, code, sent_bytes.
 func _upload(file: FileAccess, parts: Dictionary, total_bytes: int, ctx: STShipContext) -> Dictionary:
-	var err := await _connect(parts)
+	var err := await _connect(parts, ctx)
 	if err != OK:
 		return {"error": err, "code": 0, "sent_bytes": 0}
 
@@ -123,9 +123,9 @@ func _upload(file: FileAccess, parts: Dictionary, total_bytes: int, ctx: STShipC
 			var fraction := float(sent_bytes) / float(total_bytes) if total_bytes > 0 else 1.0
 			# Hold back the last fraction until the server confirms the upload.
 			self.progressed.emit(clampf(fraction, 0.0, 0.99))
-			await self.yield_frame()  # Let the UI repaint and cancellation run.
+			await self.yield_frame(ctx)  # Let the UI repaint and cancellation run.
 
-	var code := await _read_status_code()
+	var code := await _read_status_code(ctx)
 	return {
 		"error": OK if is_success(code) else ERR_QUERY_FAILED,
 		"code": code,
@@ -135,7 +135,7 @@ func _upload(file: FileAccess, parts: Dictionary, total_bytes: int, ctx: STShipC
 
 ## Opens the TCP connection and, for HTTPS, completes the TLS handshake.
 ## Polls without blocking so the caller can keep yielding to the main loop.
-func _connect(parts: Dictionary) -> Error:
+func _connect(parts: Dictionary, ctx: STShipContext) -> Error:
 	if _cancelled:
 		return FAILED
 
@@ -151,7 +151,7 @@ func _connect(parts: Dictionary) -> Error:
 		if _timed_out(start):
 			return ERR_TIMEOUT
 		_tcp.poll()
-		await self.yield_frame()
+		await self.yield_frame(ctx)
 
 	if _tcp.get_status() != StreamPeerTCP.STATUS_CONNECTED:
 		return ERR_CANT_CONNECT
@@ -169,7 +169,7 @@ func _connect(parts: Dictionary) -> Error:
 			if _timed_out(start):
 				return ERR_TIMEOUT
 			_tls.poll()
-			await self.yield_frame()
+			await self.yield_frame(ctx)
 
 		if _tls.get_status() != StreamPeerTLS.STATUS_CONNECTED:
 			return ERR_CONNECTION_ERROR
@@ -197,7 +197,7 @@ func _send_headers(parts: Dictionary, total_bytes: int) -> Error:
 
 
 ## Only the status line is needed, so stop as soon as the headers arrive.
-func _read_status_code() -> int:
+func _read_status_code(ctx: STShipContext) -> int:
 	var response := PackedByteArray()
 	var start := Time.get_ticks_msec()
 
@@ -220,7 +220,7 @@ func _read_status_code() -> int:
 		elif _tcp != null and (_tcp.get_status() == StreamPeerTCP.STATUS_NONE or _tcp.get_status() == StreamPeerTCP.STATUS_ERROR):
 			break
 
-		await self.yield_frame()
+		await self.yield_frame(ctx)
 
 	var text := response.get_string_from_ascii()
 	var header_end := text.find("\r\n\r\n")

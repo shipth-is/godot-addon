@@ -11,3 +11,7 @@ var upload_url: String = ""     # required upload target, provided by upload tic
 
 var warnings: PackedStringArray = PackedStringArray()
 var cancelled: bool = false
+
+## When true, steps must not wait for process_frame (no frames are pumped
+## during a blocking headless export).
+var run_synchronously: bool = false

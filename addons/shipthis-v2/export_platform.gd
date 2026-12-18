@@ -82,8 +82,14 @@ func _has_valid_project_configuration(_preset: EditorExportPreset) -> bool:
 
 
 func _export_project(_preset: EditorExportPreset, _debug: bool, path: String, _flags: int) -> Error:
-	plugin.start_job(target, path)
 	add_message(EXPORT_MESSAGE_INFO, "ShipThis", "Zipping your project to send it to ShipThis's servers. Follow it in the export dialog. The file will be saved to " + path)
+	if DisplayServer.get_name() == "headless":
+		# --export-release tears the editor down as soon as this returns, so
+		# block until the pipeline finishes (a coroutine would be cut off).
+		return plugin.start_job_blocking(target, path)
+	# In a real editor the job runs in the background behind the progress
+	# dialog, driven by real frames, so the UI stays responsive.
+	plugin.start_job(target, path)
 	return OK
 
 
