@@ -1,12 +1,6 @@
 @tool
 extends EditorExportPlatformExtension
 
-## A fake "ShipThis (Android)" or "ShipThis (iOS)" export platform.
-## The "Mode" option picks how _export_project waits for the fake cloud build:
-## - Background: start the build, return at once, the file arrives later.
-## - Await: `await` the build inside _export_project (does Godot wait for this?).
-## - Block: loop with OS.delay_msec until the build ends (the editor freezes).
-
 enum Mode { BACKGROUND, AWAIT, BLOCK }
 
 var target := "Android"

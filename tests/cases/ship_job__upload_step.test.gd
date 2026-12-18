@@ -41,7 +41,7 @@ static func parses_urls_and_status_codes(ctx: TestRunnerContext) -> void:
 	ctx.expect(UploadStep.is_success(404), false)
 
 
-static func mock_upload_reports_progress_without_a_url(ctx: TestRunnerContext) -> void:
+static func missing_url_fails_without_reporting_progress(ctx: TestRunnerContext) -> void:
 	var setup := _make_step("")
 	var step = setup[0]
 	var step_ctx = setup[1]
@@ -49,8 +49,9 @@ static func mock_upload_reports_progress_without_a_url(ctx: TestRunnerContext) -
 
 	var result: Error = await step.run(step_ctx)
 
-	ctx.expect(result, OK)
-	ctx.expect(recorder.progress, [0.25, 0.5, 0.75, 1.0])
+	ctx.expect(result, ERR_INVALID_PARAMETER)
+	ctx.expect(recorder.progress, [])
+	ctx.expect(recorder.logs.has("No upload_url configured"), true)
 	step.free()
 
 

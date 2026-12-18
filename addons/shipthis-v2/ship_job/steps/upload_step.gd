@@ -1,10 +1,10 @@
 @tool
 extends "res://addons/shipthis-v2/ship_job/ship_step.gd"
 
-## Uploads the zip produced by ZipStep. With an injected upload_url it streams
-## a raw HTTP PUT over StreamPeerTCP/StreamPeerTLS so progress is byte-accurate
-## and the zip never has to be buffered in memory. Without one it simulates
-## progress so the mock export flow still completes end to end.
+## Uploads the zip produced by ZipStep. It streams a raw HTTP PUT over
+## StreamPeerTCP/StreamPeerTLS so progress is byte-accurate and the zip never
+## has to be buffered in memory. An upload_url is required; a future step is
+## expected to provide it, and the step fails if it is missing.
 
 const CHUNK_SIZE := 65536  # 64KB chunks
 const PROGRESS_THROTTLE_MS := 100  # Max 10 progress updates per second
@@ -24,9 +24,8 @@ func _init() -> void:
 func run(ctx: STShipContext) -> Error:
 	var url := ctx.upload_url
 	if url.is_empty():
-		self.logged.emit(STPlugin.LogLevel.DEBUG, "No upload_url configured - simulating upload")
-		await _mock_upload(ctx)
-		return OK
+		self.logged.emit(STPlugin.LogLevel.ERROR, "No upload_url configured")
+		return ERR_INVALID_PARAMETER
 
 	var parts := _parse_url(url)
 	if parts.is_empty():
@@ -286,11 +285,3 @@ static func _parse_url(url: String) -> Dictionary:
 		"path": path,
 		"is_https": is_https,
 	}
-
-
-func _mock_upload(ctx: STShipContext) -> void:
-	for fraction in [0.25, 0.5, 0.75, 1.0]:
-		if ctx.cancelled:
-			return
-		self.progressed.emit(fraction)
-		await self.yield_frame()
