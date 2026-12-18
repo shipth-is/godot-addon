@@ -6,7 +6,7 @@ enum Mode { BACKGROUND, AWAIT, BLOCK }
 var target := "Android"
 var plugin  # the EditorPlugin in plugin.gd (untyped: it calls start_job)
 
-var _logos: Dictionary[int, Texture2D] = {}
+var _logos: Dictionary[int, ImageTexture] = {}
 
 
 func _get_name() -> String:
@@ -17,7 +17,7 @@ func _get_os_name() -> String:
 	return target
 
 
-func _get_logo(target_size:= 32, source_image:= preload("res://addons/shipthis-v2/assets/logo.png") as Texture2D) -> Texture2D:
+func _get_logo(target_size:= 32, source_image:= preload("res://addons/shipthis-v2/assets/logo.png") as Texture2D) -> ImageTexture:
 	var logo = _logos.get(target_size)
 
 	if logo == null:
@@ -133,11 +133,11 @@ func _get_option_tooltip(_device: int) -> String:
 	return "Upload the project and build it in the cloud."
 
 
-func _get_run_icon() -> Texture2D:
+func _get_run_icon() -> ImageTexture:
 	return _get_logo(16, preload("res://addons/shipthis-v2/assets/logo.svg") as Texture2D)
 
 
-func _get_option_icon(_device: int) -> Texture2D:
+func _get_option_icon(_device: int) -> ImageTexture:
 	return _get_logo(16, preload("res://addons/shipthis-v2/assets/logo.svg") as Texture2D)
 
 
