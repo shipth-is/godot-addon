@@ -27,6 +27,10 @@ func cancel() -> void:
 	pass
 
 
+func cleanup() -> void:
+	pass
+
+
 ## Yield one frame when running inside the editor, so the UI can repaint.
 ## When there is no tree (unit tests), or a blocking export is in progress,
 ## this resolves synchronously.

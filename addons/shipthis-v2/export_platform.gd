@@ -1,6 +1,8 @@
 @tool
 extends EditorExportPlatformExtension
 
+const STSettings := preload("res://addons/shipthis-v2/settings.gd")
+
 enum Mode { BACKGROUND, AWAIT, BLOCK }
 
 var target := "Android"
@@ -109,7 +111,7 @@ func _has_valid_project_configuration(_preset: EditorExportPreset) -> bool:
 
 func _export_project(_preset: EditorExportPreset, _debug: bool, path: String, _flags: int) -> Error:
 	add_message(EXPORT_MESSAGE_INFO, "ShipThis", "Zipping your project to send it to ShipThis's servers. Follow it in the export dialog. The file will be saved to " + path)
-	if DisplayServer.get_name() == "headless":
+	if STSettings.is_headless:
 		# --export-release tears the editor down as soon as this returns, so
 		# block until the pipeline finishes (a coroutine would be cut off).
 		return plugin.start_job_blocking(target, path)

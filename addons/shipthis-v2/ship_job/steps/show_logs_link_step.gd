@@ -30,7 +30,7 @@ func run(_ctx: STShipContext) -> Error:
 
 	self.logged.emit(STPlugin.LogLevel.INFO, "View build logs: %s" % url)
 
-	if STSettings.open_logs_in_browser and DisplayServer.get_name() != "headless":
+	if STSettings.open_logs_in_browser and not STSettings.is_headless:
 		OS.shell_open(url)
 
 	self.progressed.emit(1.0)

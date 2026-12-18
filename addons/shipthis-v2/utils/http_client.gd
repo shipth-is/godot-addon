@@ -5,6 +5,7 @@ extends RefCounted
 ## mode (where no frames are pumped). No dependency on the ship job: an
 ## optional ctx is used only to honour cancellation.
 
+const STSettings := preload("res://addons/shipthis-v2/settings.gd")
 const STUrl := preload("res://addons/shipthis-v2/utils/url.gd")
 
 const TIMEOUT_SECONDS := 30.0
@@ -114,7 +115,7 @@ static func _timed_out(start_ms: int) -> bool:
 ## (headless exports and unit tests), in which case keep polling synchronously.
 ## Deliberately independent of the ship job/context.
 func _yield() -> void:
-	if DisplayServer.get_name() == "headless":
+	if STSettings.is_headless:
 		OS.delay_msec(POLL_INTERVAL_MSEC)
 	else:
 		var tree := Engine.get_main_loop() as SceneTree

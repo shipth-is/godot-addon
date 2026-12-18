@@ -28,7 +28,7 @@ enum LogLevel {
 func _enter_tree() -> void:
 	STSettings.setup_settings()
 
-	if not OS.has_feature("headless"):
+	if not STSettings.is_headless:
 		_dialog = STProgressDialog.new()
 		EditorInterface.get_base_control().add_child(_dialog)
 		_dialog.cancelled.connect(_on_dialog_cancelled)

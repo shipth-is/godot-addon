@@ -16,6 +16,12 @@ const CONFIG:= {
 		'default': false,
 		'type': TYPE_BOOL,
 	},
+	'show_build_logs_in_output': {
+		'category': 'general',
+		'basic': true,
+		'default': true,
+		'type': TYPE_BOOL,
+	},
 }
 
 
@@ -66,3 +72,11 @@ static var domain: String:
 
 static var open_logs_in_browser: bool:
 	get(): return bool(_get_config('automatically_open_logs_in_browser'))
+
+
+static var show_build_logs_in_output: bool:
+	get(): return is_headless or bool(_get_config('show_build_logs_in_output'))
+
+
+static var is_headless: bool:
+	get(): return DisplayServer.get_name() == "headless"

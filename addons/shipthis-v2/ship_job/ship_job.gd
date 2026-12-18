@@ -1,7 +1,12 @@
 @tool
 extends Node
 
+## Orchestrates the ship pipeline. It owns step order, progress weighting,
+## cancellation and cleanup; the work itself lives in ShipStep subclasses.
+
+
 const STPlugin = preload("res://addons/shipthis-v2/plugin.gd")
+const STSettings = preload("res://addons/shipthis-v2/settings.gd")
 const STShipContext = preload("res://addons/shipthis-v2/ship_job/ship_context.gd")
 
 const STZipStep = preload("res://addons/shipthis-v2/ship_job/steps/zip_step.gd")
@@ -13,13 +18,29 @@ const STShowLogsLinkStep = preload("res://addons/shipthis-v2/ship_job/steps/show
 const STTailLogsStep = preload("res://addons/shipthis-v2/ship_job/steps/tail_logs_step.gd")
 const STDoneStep = preload("res://addons/shipthis-v2/ship_job/steps/done_step.gd")
 
-## Orchestrates the ship pipeline. It owns step order, progress weighting,
-## cancellation and cleanup; the work itself lives in ShipStep subclasses.
+## Builds the default pipeline. The tail step streams the cloud build log into
+## the editor Output panel, so it is skipped when the user opted out; headless
+## always keeps it so the build log remains the primary signal of a CLI export.
+static func default_steps() -> Array:
+	var steps: Array = [
+		STZipStep.new(),
+		STGetUploadUrlStep.new(),
+		STUploadStep.new(),
+		STGitInfoStep.new(),
+		STStartJobStep.new(),
+		STShowLogsLinkStep.new(),
+	]
+	if STSettings.show_build_logs_in_output:
+		steps.append(STTailLogsStep.new())
+	steps.append(STDoneStep.new())
+	return steps
+
 
 signal progressed(stage: String, percent: float)
 signal logged(level: STPlugin.LogLevel, line: String)
 signal finished(ok: bool, path: String)
 signal cancelled
+
 
 var target := ""
 var path := ""
@@ -51,16 +72,7 @@ func start(steps: Array = []) -> void:
 	_ctx.run_synchronously = run_synchronously
 
 	if steps.is_empty():
-		steps = [
-			STZipStep.new(),
-			STGetUploadUrlStep.new(),
-			STUploadStep.new(),
-			STGitInfoStep.new(),
-			STStartJobStep.new(),
-			STShowLogsLinkStep.new(),
-			STTailLogsStep.new(),
-			STDoneStep.new(),
-		]
+		steps = default_steps()
 
 	for step in steps:
 		add_child(step)
@@ -128,9 +140,10 @@ func _handle_cancelled() -> void:
 
 
 func _cleanup() -> void:
-	if _ctx != null:
-		STZipStep.cleanup(_ctx.zip_path)
-		pass
+	if _ctx != null: return
+
+	for step in _steps:
+		step.cleanup(_ctx.zip_path)
 
 
 ## Pure progress math, so it can be unit tested without a running job.
