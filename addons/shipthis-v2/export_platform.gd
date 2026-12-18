@@ -61,10 +61,36 @@ func _get_export_options() -> Array:
 	return options
 
 
+## True when `platform_names` contains the native parent preset's platform.
+## The ShipThis preset is not itself a parent: our build servers use the
+## project's normal Android/iOS preset for the actual build settings.
+static func has_parent_preset(platform_names: PackedStringArray, platform: String) -> bool:
+	return platform_names.has(platform)
+
+
+## Platform name of every export preset in res://export_presets.cfg.
+## EditorExport's preset getters are not exposed to GDScript, and a preset's
+## platform cannot be read from EditorExportPreset, so read the config file.
+## This matches how the legacy wizard inspects presets (Step5InitialBuild.gd).
+static func project_preset_platforms(config_path := "res://export_presets.cfg") -> PackedStringArray:
+	var platforms := PackedStringArray()
+	var config := ConfigFile.new()
+	if config.load(config_path) != OK:
+		return platforms
+	for section in config.get_sections():
+		if not String(section).begins_with("preset."):
+			continue
+		var platform := str(config.get_value(section, "platform", ""))
+		if not platform.is_empty():
+			platforms.append(platform)
+	return platforms
+
+
 func _has_valid_export_configuration(preset: EditorExportPreset, _debug: bool) -> bool:
 	var errors := PackedStringArray()
 
-	## TODO: Check if there is a parent Android, and iOS preset
+	if not has_parent_preset(project_preset_platforms(), target):
+		errors.append("No %s export preset found. Add one in Project → Export first; the %s preset supplies your project's build settings." % [target, target])
 
 	if not preset.get_or_env("mock/signed_in", ""):
 		errors.append("Not signed in. Use Project → Tools → ShipThis → Sign in.")
