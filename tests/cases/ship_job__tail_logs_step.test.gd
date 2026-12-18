@@ -95,6 +95,24 @@ static func reads_message_and_progress(ctx: TestRunnerContext) -> void:
 	ctx.expect(STJobLog.progress_of({"progress": null}), -1.0)
 
 
+static func message_of_converts_ansi_codes_to_bbcode(ctx: TestRunnerContext) -> void:
+	# Bright black (90) maps to gray, and a reset closes the color tag.
+	ctx.expect(STJobLog.message_of({"message": "\u001b[90mhi\u001b[0m"}),
+		"[color=gray]hi[/color]")
+	# Multiple codes with text in between.
+	ctx.expect(STJobLog.message_of({"message": "\u001b[32mok\u001b[0m \u001b[91mbad\u001b[0m"}),
+		"[color=green]ok[/color] [color=red]bad[/color]")
+	# A code left open at the end gets a balanced closing tag.
+	ctx.expect(STJobLog.message_of({"message": "\u001b[33mwarn"}),
+		"[color=yellow]warn[/color]")
+	# Combined bold + color.
+	ctx.expect(STJobLog.message_of({"message": "\u001b[1;32mok\u001b[0m"}),
+		"[b][color=green]ok[/color][/b]")
+	# Non-SGR escape sequences are ignored but their text is kept.
+	ctx.expect(STJobLog.message_of({"message": "\u001b[2Kkept"}),
+		"kept")
+
+
 static func flush_reprints_lines_dedupes_and_reports_progress(ctx: TestRunnerContext) -> void:
 	var step := STTailLogsStep.new()
 	var lines := PackedStringArray()

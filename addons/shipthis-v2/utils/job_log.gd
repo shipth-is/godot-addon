@@ -4,6 +4,7 @@ extends RefCounted
 ## dependencies so they can be unit tested directly.
 
 const STPlugin = preload("res://addons/shipthis-v2/plugin.gd")
+const AnsiToBBCode = preload("res://addons/shipthis-v2/utils/ansi_to_bbcode.gd")
 
 const TERMINAL_STATUSES := ["COMPLETED", "FAILED"]
 const FAILURE_TAIL_LINES := 25
@@ -78,9 +79,10 @@ static func tail(entries: Array, count := FAILURE_TAIL_LINES) -> Array:
 	return entries.slice(entries.size() - count)
 
 
-## Human-readable one line for a log entry: the server's message verbatim.
+## Human-readable one line for a log entry: the server's message with ANSI
+## escape sequences converted to BBCode so print_rich renders the colors.
 static func message_of(entry: Dictionary) -> String:
-	return str(entry.get("message", ""))
+	return AnsiToBBCode.convert(str(entry.get("message", "")))
 
 
 ## Build progress from a log entry as a 0..100 percentage, or -1 when the
