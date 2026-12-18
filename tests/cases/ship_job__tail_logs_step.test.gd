@@ -89,7 +89,8 @@ static func selects_the_last_25_lines(ctx: TestRunnerContext) -> void:
 static func reads_message_and_progress(ctx: TestRunnerContext) -> void:
 	ctx.expect(STJobLog.message_of({"message": "hello"}), "hello")
 	ctx.expect(STJobLog.message_of({}), "")
-	ctx.expect(STJobLog.progress_of({"progress": 0.42}), 0.42)
+	ctx.expect(STJobLog.progress_of({"progress": 42.0}), 42.0)
+	ctx.expect(STJobLog.progress_of({"progress": 150.0}), 100.0)
 	ctx.expect(STJobLog.progress_of({}), -1.0)
 	ctx.expect(STJobLog.progress_of({"progress": null}), -1.0)
 
@@ -106,13 +107,28 @@ static func flush_reprints_lines_dedupes_and_reports_progress(ctx: TestRunnerCon
 
 	step._buffered = [
 		{"id": "2", "sequence": 2, "message": "second", "level": "ERROR"},
-		{"id": "1", "sequence": 1, "message": "first", "progress": 0.25},
+		{"id": "1", "sequence": 1, "message": "first", "progress": 25.0},
 		{"id": "1", "sequence": 1, "message": "duplicate"},
 	]
 	step._flush()
 
 	ctx.expect(lines, PackedStringArray(["first", "second"]))
 	ctx.expect(levels, [STPlugin.LogLevel.INFO, STPlugin.LogLevel.ERROR])
+	# The server's 25% becomes a 0.25 fraction for ShipStep.progressed.
+	ctx.expect(fractions, [0.25])
+	step.free()
+
+
+static func a_partial_percentage_log_does_not_pin_the_step_at_one(ctx: TestRunnerContext) -> void:
+	var step := STTailLogsStep.new()
+	var fractions := []
+	step.progressed.connect(func(fraction: float) -> void: fractions.append(fraction))
+
+	# Regression: a mid-build log entry such as 25% used to be clamped straight
+	# to a 1.0 fraction, which drove the whole dialog to 100% while tailing.
+	step._buffered = [{"id": "1", "message": "working", "progress": 25.0}]
+	step._flush()
+
 	ctx.expect(fractions, [0.25])
 	step.free()
 

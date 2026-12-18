@@ -153,7 +153,10 @@ func _flush() -> void:
 		self.logged.emit(level, STJobLog.message_of(entry))
 		var progress := STJobLog.progress_of(entry)
 		if progress >= 0.0:
-			self.progressed.emit(clampf(progress, 0.0, 1.0))
+			# The server reports a 0..100 percentage; ShipStep.progressed takes
+			# a 0..1 fraction. Clamping the percentage directly would turn any
+			# real progress (>= 1) into 1.0 and pin the dialog at 100%.
+			self.progressed.emit(progress / 100.0)
 
 
 func _on_event(event: String, data: Variant) -> void:

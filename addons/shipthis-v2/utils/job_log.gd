@@ -83,8 +83,12 @@ static func message_of(entry: Dictionary) -> String:
 	return str(entry.get("message", ""))
 
 
-## Progress fraction from a log entry, or -1 when it carries no progress.
+## Build progress from a log entry as a 0..100 percentage, or -1 when the
+## entry carries no progress. The server sends percentages (the CLI and the
+## legacy addon display this value verbatim as a percentage); ShipStep's
+## `progressed` signal expects a 0..1 fraction, so callers must divide by 100
+## before emitting it.
 static func progress_of(entry: Dictionary) -> float:
 	if not entry.has("progress") or entry["progress"] == null:
 		return -1.0
-	return float(entry["progress"])
+	return clampf(float(entry["progress"]), 0.0, 100.0)
