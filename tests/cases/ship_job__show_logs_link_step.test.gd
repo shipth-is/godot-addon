@@ -28,11 +28,13 @@ static func _write_project(id: String) -> void:
 	file.close()
 
 
-static func _run_step() -> Error:
+static func _run_step(job_id: String = "") -> Error:
+	var ctx := STShipContext.new()
+	ctx.job_id = job_id
 	var step := STShowLogsLinkStep.new()
 	step.logged.connect(_on_log)
 	step.progressed.connect(_on_progress)
-	var err: Error = await step.run(STShipContext.new())
+	var err: Error = await step.run(ctx)
 	step.free()
 	return err
 
@@ -48,9 +50,9 @@ static func _on_progress(fraction: float) -> void:
 static func logs_jobs_url_with_short_project_id(ctx: TestRunnerContext) -> void:
 	_reset()
 	_write_project("abcdef1234567890")
-	var err: Error = await _run_step()
+	var err: Error = await _run_step("job-123")
 	ctx.expect(err, OK)
-	ctx.expect(_logs, [[STPlugin.LogLevel.INFO, "View build logs: https://shipth.is/games/abcdef12/jobs"]])
+	ctx.expect(_logs, [[STPlugin.LogLevel.INFO, "View build logs: [url]https://shipth.is/games/abcdef12/job/job-123/full[/url]"]])
 	ctx.expect(_progress, [0.0, 1.0])
 	_reset()
 
@@ -59,8 +61,8 @@ static func logs_jobs_url_with_custom_web_url(ctx: TestRunnerContext) -> void:
 	_reset()
 	_write_project("short")
 	STAuth.web_url_override = "https://custom.example.com/"
-	await _run_step()
-	ctx.expect(_logs[0][1], "View build logs: https://custom.example.com/games/short/jobs")
+	await _run_step("job-456")
+	ctx.expect(_logs[0][1], "View build logs: [url]https://custom.example.com/games/short/job/job-456/full[/url]")
 	_reset()
 
 

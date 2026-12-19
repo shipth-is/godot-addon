@@ -15,7 +15,7 @@ func _init() -> void:
 	self.weight = 0.0
 
 
-func run(_ctx: STShipContext) -> Error:
+func run(ctx: STShipContext) -> Error:
 	self.progressed.emit(0.0)
 
 	var project_id := STAuth.get_project_id()
@@ -26,9 +26,9 @@ func run(_ctx: STShipContext) -> Error:
 
 	var web_url := STAuth.get_web_url().trim_suffix("/")
 	var short_id := project_id.substr(0, 8) if project_id.length() >= 8 else project_id
-	var url := "%s/games/%s/jobs" % [web_url, short_id]
+	var url := "%s/games/%s/job/%s/full" % [web_url, short_id, ctx.job_id]
 
-	self.logged.emit(STPlugin.LogLevel.INFO, "View build logs: %s" % url)
+	self.logged.emit(STPlugin.LogLevel.INFO, "View build logs: [url]%s[/url]" % url)
 
 	if STSettings.open_logs_in_browser and not STSettings.is_headless:
 		OS.shell_open(url)
