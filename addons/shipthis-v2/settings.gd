@@ -16,7 +16,7 @@ const CONFIG:= {
 		'default': false,
 		'type': TYPE_BOOL,
 	},
-	'show_build_logs_in_output': {
+	'follow_cloud_build_logs': {
 		'category': 'general',
 		'basic': true,
 		'default': true,
@@ -74,8 +74,8 @@ static var open_logs_in_browser: bool:
 	get(): return bool(_get_config('automatically_open_logs_in_browser'))
 
 
-static var show_build_logs_in_output: bool:
-	get(): return is_headless or bool(_get_config('show_build_logs_in_output'))
+static var follow_cloud_build_logs: bool:
+	get(): return is_headless or bool(_get_config('follow_cloud_build_logs'))
 
 
 static var is_headless: bool:

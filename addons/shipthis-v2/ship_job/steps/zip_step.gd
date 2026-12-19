@@ -53,7 +53,7 @@ func run(ctx: STShipContext) -> Error:
 
 	zip.close()
 	if ctx.cancelled:
-		cleanup(zip_path)
+		cleanup(ctx)
 		return FAILED
 
 	ctx.zip_path = zip_path
@@ -110,6 +110,6 @@ static func write_entry(zip: ZIPPacker, project_path: String, relative: String) 
 	return err if err != OK else close_err
 
 
-static func cleanup(zip_path: String) -> void:
-	if not zip_path.is_empty() and FileAccess.file_exists(zip_path):
-		DirAccess.remove_absolute(zip_path)
+func cleanup(_ctx: STShipContext) -> void:
+	if not _ctx.zip_path.is_empty() and FileAccess.file_exists(_ctx.zip_path):
+		DirAccess.remove_absolute(_ctx.zip_path)

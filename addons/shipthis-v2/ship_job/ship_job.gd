@@ -30,7 +30,7 @@ static func default_steps() -> Array:
 		STStartJobStep.new(),
 		STShowLogsLinkStep.new(),
 	]
-	if STSettings.show_build_logs_in_output:
+	if STSettings.follow_cloud_build_logs:
 		steps.append(STTailLogsStep.new())
 	steps.append(STDoneStep.new())
 	return steps
@@ -58,6 +58,8 @@ var _started := false
 var is_done := false
 var finished_successfully := false
 
+const LOG_FOLLOW_SUGGESTION_THRESHOLD_MSEC := 1000 * 60 * 2
+
 
 ## Starts the pipeline. `steps` is optional so tests can inject fake stages.
 func start(steps: Array = []) -> void:
@@ -78,7 +80,17 @@ func start(steps: Array = []) -> void:
 		add_child(step)
 		_steps.append(step)
 
-	_run()
+	var started_at_msec = Time.get_ticks_msec()
+
+	await _run()
+
+	var elapsed_msec = Time.get_ticks_msec() - started_at_msec
+	if elapsed_msec > LOG_FOLLOW_SUGGESTION_THRESHOLD_MSEC and not STSettings.is_headless:
+		logged.emit(STPlugin.LogLevel.INFO, " ".join([
+			"Build took over 2 minutes. To stop following build logs in the",
+			"editor, disable Project Settings > shipthis > general > Follow",
+			"Cloud Build Logs",
+		]))
 
 
 func cancel() -> void:
@@ -143,7 +155,7 @@ func _cleanup() -> void:
 	if _ctx != null: return
 
 	for step in _steps:
-		step.cleanup(_ctx.zip_path)
+		step.cleanup(_ctx)
 
 
 ## Pure progress math, so it can be unit tested without a running job.

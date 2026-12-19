@@ -27,7 +27,7 @@ func cancel() -> void:
 	pass
 
 
-func cleanup() -> void:
+func cleanup(_ctx: STShipContext) -> void:
 	pass
 
 
