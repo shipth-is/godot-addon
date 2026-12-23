@@ -26,7 +26,7 @@ for attempt in 1 2 3; do
 		--path "./fixtures/e2e/Pocket-Godot/" \
 		--export-release "ShipThis (Android)" \
 		"./output.aab" 2>&1 | tee "$LOG"; then
-		if ! grep -qF "# ShipThis exported successfully" "$LOG"; then
+		if ! grep -qF "# ShipThis build finished. Download it from the ShipThis dashboard." "$LOG"; then
 			echo "Export finished without completion marker"
 			exit 1
 		fi

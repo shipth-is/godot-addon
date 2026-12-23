@@ -115,12 +115,12 @@ func _log(level: LogLevel, line: String) -> void:
 			print_rich("DEBUG: [color=dimgray][b][ShipThis]:[/b] ", line, "[/color]")
 
 
-func _on_job_finished(ok: bool, path: String) -> void:
+func _on_job_finished(ok: bool, _path: String) -> void:
 	_active_job = null
 	if _dialog != null:
 		_dialog.end()
 	if ok:
-		toast("ShipThis: build finished → " + path)
+		toast("ShipThis: build finished. Download it from the ShipThis dashboard.")
 	else:
 		toast("ShipThis: build failed", EditorToaster.SEVERITY_ERROR)
 

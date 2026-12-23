@@ -9,7 +9,7 @@ func _init() -> void:
 func run(_ctx: STShipContext) -> Error:
 	print("""
 #
-# ShipThis exported successfully
+# ShipThis build finished. Download it from the ShipThis dashboard.
 #
 	""".strip_edges())
 	return OK
