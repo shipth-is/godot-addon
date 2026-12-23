@@ -2,6 +2,7 @@ extends RefCounted
 
 const STPlugin = preload("res://addons/shipthis-v2/plugin.gd")
 const STAuth = preload("res://addons/shipthis-v2/services/auth.gd")
+const STSettings = preload("res://addons/shipthis-v2/settings.gd")
 const STShipContext = preload("res://addons/shipthis-v2/ship_job/ship_context.gd")
 const STShowLogsLinkStep = preload("res://addons/shipthis-v2/ship_job/steps/show_logs_link_step.gd")
 
@@ -17,7 +18,8 @@ static func _reset() -> void:
 	_progress = []
 	STAuth.web_url_override = ""
 	STAuth.project_file_path_override = ""
-	ProjectSettings.set_setting("shipthis/general/domain", "")
+	STSettings.setup_settings()
+	EditorInterface.get_editor_settings().set_setting(STSettings._get_key('domain'), "")
 	ProjectSettings.set_setting("shipthis/general/open_logs_in_browser", false)
 
 

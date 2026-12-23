@@ -1,10 +1,10 @@
 extends RefCounted
 
 const ROOT = 'shipthis'
+const EDITOR_ROOT = 'shipthis'
 const CONFIG:= {
 	'domain': {
-		'category': 'general',
-		'basic': false,
+		'editor': true,
 		'default': '',
 		'type': TYPE_STRING,
 		'hint': PROPERTY_HINT_PLACEHOLDER_TEXT,
@@ -26,10 +26,20 @@ const CONFIG:= {
 
 
 static func _get_key(name: String) -> String:
-	return '%s/%s/%s' % [
-		ROOT,
-		CONFIG[name].category,
-		name]
+	var config:= CONFIG[name] as Dictionary
+	var root := EDITOR_ROOT if config.get('editor', false) else ROOT
+	if config.get('editor', false):
+		return '%s/%s' % [root, name]
+	return '%s/%s/%s' % [root, config.category, name]
+
+
+static func _get_settings(name: String) -> Object:
+	var config:= CONFIG[name] as Dictionary
+	if config.get('editor', false):
+		if Engine.is_editor_hint() and EditorInterface.has_method(&"get_editor_settings"):
+			return EditorInterface.get_editor_settings()
+		return null
+	return ProjectSettings
 
 
 static func setup_settings() -> void:
@@ -41,10 +51,9 @@ static func setup_settings() -> void:
 	for name: String in CONFIG.keys():
 		var config:= CONFIG[name] as Dictionary
 		var key = _get_key(name)
-
-		ProjectSettings.set_setting(key, _get_config(name))
-		ProjectSettings.set_initial_value(key, config.default)
-		ProjectSettings.set_as_basic(key, config.basic)
+		var settings := _get_settings(name)
+		if settings == null:
+			continue
 
 		var property_info:= {
 			"name": key,
@@ -53,21 +62,32 @@ static func setup_settings() -> void:
 		for info: String in OPTIONAL_PROPERTY_INFO:
 			if config.has(info):
 				property_info.merge({ info: config.get(info) })
-		ProjectSettings.add_property_info(property_info)
+
+		settings.set_setting(key, _get_config(name))
+		settings.add_property_info(property_info)
+
+		if config.get('editor', false):
+			settings.set_initial_value(key, config.default, false)
+		else:
+			settings.set_initial_value(key, config.default)
+			settings.set_as_basic(key, config.basic)
 
 
 
 static func _get_config(name: String) -> Variant:
 	var key = _get_key(name)
-	if ProjectSettings.has_setting(key):
-		return ProjectSettings.get_setting_with_override(key)
+	var settings := _get_settings(name)
+	if settings != null and settings.has_setting(key):
+		if CONFIG[name].get('editor', false):
+			return settings.get_setting(key)
+		return settings.get_setting_with_override(key)
 	else:
 		return CONFIG[name].default
 
 
 
 static var domain: String:
-	get(): return _get_config('domain')
+	get(): return str(_get_config('domain'))
 
 
 static var open_logs_in_browser: bool:
