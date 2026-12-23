@@ -152,7 +152,7 @@ func _handle_cancelled() -> void:
 
 
 func _cleanup() -> void:
-	if _ctx != null: return
+	if _ctx == null: return
 
 	for step in _steps:
 		step.cleanup(_ctx)
