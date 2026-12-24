@@ -23,7 +23,10 @@ func _initialize() -> void:
 
 		for method: String in methods:
 			_cursor = [file, method]
-			script.call(method, self)
+			print('%s :: %s' % _cursor)
+			# Await so coroutine tests (e.g. socket uploads) finish before quit.
+			# Awaiting a synchronous call returns immediately.
+			await script.call(method, self)
 
 	self.quit(0 if _passing else 1)
 
@@ -71,7 +74,7 @@ func load_file_lines(path: String) -> PackedStringArray:
 	return lines
 
 
-func expect(actual, expected) -> void:
+func expect(actual, expected = true)-> void:
 	var file:= _results.get_or_add(_cursor[0], {}) as Dictionary
 	var test:= file.get_or_add(_cursor[1], []) as Array
 
